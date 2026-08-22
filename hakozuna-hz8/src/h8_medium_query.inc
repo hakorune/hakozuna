@@ -91,6 +91,103 @@ bool h8_medium_free_owner_witness(const H8MediumDomainProbe* probe, void* ptr,
 }
 #endif
 
+static void h8_medium_transition_backoff(size_t retries) {
+#if defined(H8_REMOTE_TRANSITION_BACKOFF_L1)
+  if ((retries & 63u) == 0u) {
+    h8_platform_sleep_ns(1000000ull);
+    return;
+  }
+#else
+  (void)retries;
+#endif
+  h8_platform_yield();
+}
+
+static bool h8_medium_free_remote_resolved(H8MediumRun* run, void* ptr,
+                                           H8ThreadCtx* ctx,
+                                           bool* owned_out) {
+  size_t transition_retries = 0u;
+  if (owned_out) {
+    *owned_out = true;
+  }
+
+  for (;;) {
+    H8PublishResult res = h8_medium_remote_publish(run, ptr);
+    if (res == H8_PUBLISH_OK) {
+      return true;
+    }
+    if (res != H8_PUBLISH_OWNER_TRANSITION) {
+      return false;
+    }
+
+    ++transition_retries;
+    H8_DEBUG_INC(medium_remote_transition_retry);
+
+    /*
+     * Synchronize with owner detach and re-resolve authority.  Retrying the
+     * original run forever cannot converge after owner_word becomes zero.
+     */
+    h8_medium_lock_global();
+    run = h8_medium_find_run_locked(ptr, false);
+    if (!run) {
+      h8_medium_unlock_global();
+      H8_DEBUG_INC(medium_remote_transition_invalid_resolve);
+      return false;
+    }
+
+    uint64_t owner_word =
+        atomic_load_explicit(&run->owner_word, memory_order_acquire);
+    bool same_owner = h8_medium_owner_word_matches_ctx(owner_word, ctx);
+    if (!same_owner && owner_word != 0u) {
+      h8_medium_unlock_global();
+      H8_DEBUG_INC(medium_remote_transition_republish);
+      h8_medium_transition_backoff(transition_retries);
+      continue;
+    }
+
+    h8_medium_debug_writer_enter(
+        run, ctx ? ctx->owner : NULL,
+        same_owner ? H8_MEDIUM_WRITER_OWNER_LOCAL_FREE
+                   : H8_MEDIUM_WRITER_DETACHED_DIRECT_FREE);
+    h8_medium_lock_run(run);
+    h8_medium_unlock_global();
+
+    H8ThreadCtx* resolved_ctx = same_owner ? ctx : NULL;
+    if (same_owner) {
+      H8_DEBUG_INC(medium_remote_transition_local_resolve);
+    } else {
+      H8_DEBUG_INC(medium_remote_transition_detached_resolve);
+    }
+
+    bool keep_empty_live =
+        resolved_ctx && run->class_id < H8_MEDIUM_CLASS_COUNT &&
+        resolved_ctx->active_medium_runs[run->class_id] == run;
+    bool ok =
+        resolved_ctx
+            ? h8_medium_run_free_owner_local(resolved_ctx, run, ptr,
+                                             keep_empty_live)
+            : h8_medium_run_free_local_scaffold(run, ptr, keep_empty_live);
+    if (!ok) {
+      H8_DEBUG_INC(medium_invalid_owned_count);
+    } else if (resolved_ctx && run->class_id < H8_MEDIUM_CLASS_COUNT &&
+               resolved_ctx->active_medium_runs[run->class_id] == run) {
+      h8_medium_debug_class_inc(run->class_id,
+                                &h8g.medium_local_free_class_8k,
+                                &h8g.medium_local_free_class_16k,
+                                &h8g.medium_local_free_class_32k,
+                                &h8g.medium_local_free_class_64k);
+#if defined(H8_MEDIUM_V12_48K2_CLASS)
+      h8_medium_debug_v12_class_inc(run->class_id,
+                                    &h8g.medium_local_free_class_24k,
+                                    &h8g.medium_local_free_class_48k);
+#endif
+    }
+    h8_medium_unlock_run(run);
+    h8_medium_debug_writer_exit(run);
+    return ok;
+  }
+}
+
 bool h8_medium_free_inner(void* ptr, bool* owned_out) {
   if (owned_out) {
     *owned_out = false;
@@ -130,17 +227,7 @@ bool h8_medium_free_inner(void* ptr, bool* owned_out) {
     bool same_owner = h8_medium_owner_word_matches_ctx(owner_word, ctx);
     if (!same_owner && owner_word != 0) {
       H8_DEBUG_INC(medium_remote_free_owner_mismatch);
-      if (owned_out) { *owned_out = true; }
-      for (;;) {
-        H8PublishResult res = h8_medium_remote_publish(run, ptr);
-        if (res == H8_PUBLISH_OK) {
-          return true;
-        }
-        if (res != H8_PUBLISH_OWNER_TRANSITION) {
-          return false;
-        }
-        h8_platform_yield();
-      }
+      return h8_medium_free_remote_resolved(run, ptr, ctx, owned_out);
     }
     h8_medium_debug_lock_elide_candidate_known(same_owner, true);
     if (same_owner) {
@@ -191,17 +278,7 @@ bool h8_medium_free_inner(void* ptr, bool* owned_out) {
     if (!same_owner && owner_word != 0) {
       h8_medium_unlock_global();
       H8_DEBUG_INC(medium_remote_free_owner_mismatch);
-      if (owned_out) { *owned_out = true; }
-      for (;;) {
-        H8PublishResult res = h8_medium_remote_publish(run, ptr);
-        if (res == H8_PUBLISH_OK) {
-          return true;
-        }
-        if (res != H8_PUBLISH_OWNER_TRANSITION) {
-          return false;
-        }
-        h8_platform_yield();
-      }
+      return h8_medium_free_remote_resolved(run, ptr, ctx, owned_out);
     }
     if (same_owner) {
       H8_DEBUG_INC(medium_local_free_owner_match);

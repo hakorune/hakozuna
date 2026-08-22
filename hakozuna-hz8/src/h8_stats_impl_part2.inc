@@ -284,6 +284,16 @@
       &h8g.medium_local_free_owner_match, memory_order_acquire);
   out->medium_remote_free_owner_mismatch = atomic_load_explicit(
       &h8g.medium_remote_free_owner_mismatch, memory_order_acquire);
+  out->medium_remote_transition_retry = atomic_load_explicit(
+      &h8g.medium_remote_transition_retry, memory_order_acquire);
+  out->medium_remote_transition_republish = atomic_load_explicit(
+      &h8g.medium_remote_transition_republish, memory_order_acquire);
+  out->medium_remote_transition_local_resolve = atomic_load_explicit(
+      &h8g.medium_remote_transition_local_resolve, memory_order_acquire);
+  out->medium_remote_transition_detached_resolve = atomic_load_explicit(
+      &h8g.medium_remote_transition_detached_resolve, memory_order_acquire);
+  out->medium_remote_transition_invalid_resolve = atomic_load_explicit(
+      &h8g.medium_remote_transition_invalid_resolve, memory_order_acquire);
   out->medium_free_lookup_step_count = atomic_load_explicit(
       &h8g.medium_free_lookup_step_count, memory_order_acquire);
   out->medium_route_lookup_step_count = atomic_load_explicit(

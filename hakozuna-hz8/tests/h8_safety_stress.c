@@ -36,13 +36,14 @@ static int debug_hard_gates_clean(const char* label) {
       d.medium_attached_foreign_mask_writer != 0 ||
       d.medium_owner_token_changed_during_mutation != 0 ||
       d.medium_collect_wrong_owner != 0 ||
-      d.medium_detached_direct_free_while_attached != 0) {
+      d.medium_detached_direct_free_while_attached != 0 ||
+      d.medium_remote_transition_invalid_resolve != 0) {
     fprintf(stderr, "%s: hard gate failed\n", label);
     fprintf(stderr,
             "validate=%zu qpending=%zu qrepair=%zu local_pending=%zu/%zu "
             "live=%zu/%zu slot_mismatch=%zu/%zu/%zu free=%zu/%zu/%zu/%zu "
             "bump=%zu/%zu used=%zu reserved=%zu medium=%zu/%zu/%zu/%zu "
-            "writer=%zu/%zu/%zu/%zu\n",
+            "writer=%zu/%zu/%zu/%zu transition_invalid=%zu\n",
             d.remote_stage_validate_fail,
             d.quiescent_pending_bitmap_nonzero,
             d.quiescent_pending_repair,
@@ -68,7 +69,8 @@ static int debug_hard_gates_clean(const char* label) {
             d.medium_attached_foreign_mask_writer,
             d.medium_owner_token_changed_during_mutation,
             d.medium_collect_wrong_owner,
-            d.medium_detached_direct_free_while_attached);
+            d.medium_detached_direct_free_while_attached,
+            d.medium_remote_transition_invalid_resolve);
     return 0;
   }
   return 1;

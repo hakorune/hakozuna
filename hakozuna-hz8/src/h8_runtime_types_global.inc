@@ -620,6 +620,11 @@ typedef struct H8Global {
   atomic_size_t medium_global_skip_foreign_attached;
   atomic_size_t medium_local_free_owner_match;
   atomic_size_t medium_remote_free_owner_mismatch;
+  atomic_size_t medium_remote_transition_retry;
+  atomic_size_t medium_remote_transition_republish;
+  atomic_size_t medium_remote_transition_local_resolve;
+  atomic_size_t medium_remote_transition_detached_resolve;
+  atomic_size_t medium_remote_transition_invalid_resolve;
   atomic_size_t medium_free_lookup_step_count;
   atomic_size_t medium_route_lookup_step_count;
   atomic_size_t medium_route_authority_mismatch;
