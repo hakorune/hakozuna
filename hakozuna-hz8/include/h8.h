@@ -630,6 +630,11 @@ typedef struct H8DebugStats {
   size_t medium_global_skip_foreign_attached;
   size_t medium_local_free_owner_match;
   size_t medium_remote_free_owner_mismatch;
+  size_t medium_remote_transition_retry;
+  size_t medium_remote_transition_republish;
+  size_t medium_remote_transition_local_resolve;
+  size_t medium_remote_transition_detached_resolve;
+  size_t medium_remote_transition_invalid_resolve;
   size_t medium_free_lookup_step_count;
   size_t medium_route_lookup_step_count;
   size_t medium_route_authority_mismatch;

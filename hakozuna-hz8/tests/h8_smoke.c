@@ -229,6 +229,68 @@ static h8_smoke_thread_ret_t medium_source(void* arg) {
   return H8_SMOKE_THREAD_RETVAL_PTR(p);
 }
 
+enum {
+  H8_MEDIUM_EXIT_RACE_BLOCKS = 512,
+  H8_MEDIUM_EXIT_RACE_ROUNDS = 16
+};
+
+typedef struct H8MediumExitRaceCtx {
+  _Atomic int ready;
+  _Atomic int release_owner;
+  _Atomic int alloc_failed;
+  void* blocks[H8_MEDIUM_EXIT_RACE_BLOCKS];
+} H8MediumExitRaceCtx;
+
+static h8_smoke_thread_ret_t medium_exit_race_owner(void* arg) {
+  H8MediumExitRaceCtx* ctx = (H8MediumExitRaceCtx*)arg;
+  for (size_t i = 0; i < H8_MEDIUM_EXIT_RACE_BLOCKS; ++i) {
+    ctx->blocks[i] = h8_malloc(9000);
+    if (!ctx->blocks[i]) {
+      atomic_store_explicit(&ctx->alloc_failed, 1, memory_order_relaxed);
+      break;
+    }
+    memset(ctx->blocks[i], 0xE8, 9000);
+  }
+  atomic_store_explicit(&ctx->ready, 1, memory_order_release);
+  while (!atomic_load_explicit(&ctx->release_owner, memory_order_acquire)) {
+    atomic_signal_fence(memory_order_seq_cst);
+  }
+  return H8_SMOKE_THREAD_RETVAL(0);
+}
+
+static int check_medium_owner_exit_remote_free(void) {
+  for (size_t round = 0; round < H8_MEDIUM_EXIT_RACE_ROUNDS; ++round) {
+    H8MediumExitRaceCtx ctx;
+    memset(&ctx, 0, sizeof(ctx));
+    atomic_init(&ctx.ready, 0);
+    atomic_init(&ctx.release_owner, 0);
+    atomic_init(&ctx.alloc_failed, 0);
+
+    h8_smoke_thread_t owner;
+    if (h8_smoke_thread_create(&owner, medium_exit_race_owner, &ctx) != 0) {
+      return 37;
+    }
+    while (!atomic_load_explicit(&ctx.ready, memory_order_acquire)) {
+      atomic_signal_fence(memory_order_seq_cst);
+    }
+
+    atomic_store_explicit(&ctx.release_owner, 1, memory_order_release);
+    for (size_t i = 0; i < H8_MEDIUM_EXIT_RACE_BLOCKS; ++i) {
+      if (ctx.blocks[i]) {
+        h8_free(ctx.blocks[i]);
+      }
+    }
+
+    if (h8_smoke_thread_join(owner, NULL) != 0) {
+      return 38;
+    }
+    if (atomic_load_explicit(&ctx.alloc_failed, memory_order_relaxed)) {
+      return 39;
+    }
+  }
+  return 0;
+}
+
 static h8_smoke_thread_ret_t adoption_roundtrip(void* arg) {
   size_t size = *(size_t*)arg;
   void* p = h8_malloc(size);
@@ -500,6 +562,12 @@ int main(void) {
   if (h8_route(medium_orphan) == H8_ROUTE_VALID) {
     fprintf(stderr, "medium route still valid after cross-owner free\n");
     return 36;
+  }
+  int medium_transition_rc = check_medium_owner_exit_remote_free();
+  if (medium_transition_rc != 0) {
+    fprintf(stderr, "medium owner-exit remote-free race failed: %d\n",
+            medium_transition_rc);
+    return medium_transition_rc;
   }
   void* p = h8_malloc(32);
   if (!p) {
@@ -785,6 +853,11 @@ int main(void) {
          (unsigned long long)domain.stable_pool_current_bytes);
 #endif
   H8Stats stats = h8_stats();
+  H8DebugStats transition = h8_debug_stats();
+  if (transition.medium_remote_transition_invalid_resolve != 0u) {
+    fprintf(stderr, "medium transition resolver lost a registered run\n");
+    return 40;
+  }
 #if defined(H8_ADAPTIVE_TRANSFER_SHADOW_L0)
   H8AdaptiveShadowSnapshot adaptive = h8_adaptive_shadow_snapshot();
   uint64_t small_refill = 0u;
@@ -806,5 +879,12 @@ int main(void) {
   printf("arena=%zu committed=%zu owners=%zu local=%zu remote=%zu\n",
          stats.arena_reserved_bytes, stats.arena_committed_bytes,
          stats.owner_count, stats.local_alloc_count, stats.remote_publish_count);
+#if defined(H8_ENABLE_DEBUG_STATS)
+  printf("medium_transition retry=%zu republish=%zu local=%zu detached=%zu\n",
+         transition.medium_remote_transition_retry,
+         transition.medium_remote_transition_republish,
+         transition.medium_remote_transition_local_resolve,
+         transition.medium_remote_transition_detached_resolve);
+#endif
   return 0;
 }

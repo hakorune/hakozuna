@@ -1,6 +1,57 @@
 # HZ8 Current Task
 
-Updated: 2026-07-14
+Updated: 2026-08-22
+
+## Medium Remote-Free Transition Liveness
+
+BenchLab isolated Windows runs found a nondeterministic liveness failure when
+a producer owner exits while a consumer still frees 4K-backed, over-aligned
+blocks. A dump resolves the active thread to:
+
+```text
+h8_medium_free_inner
+  -> h8_medium_remote_publish
+  -> H8_PUBLISH_OWNER_TRANSITION
+  -> yield/sleep
+  -> retry the same run forever
+```
+
+The repair is `MediumTransitionResolve-L1`:
+
+```text
+normal remote free:
+  keep the existing one-shot lockless publish
+
+OWNER_TRANSITION:
+  acquire medium registry lock
+  re-resolve ptr to the currently registered run
+  if detached (owner_word == 0): lock run and direct-free safely
+  if locally adopted: lock run and owner-local free
+  if another active owner: release registry lock and republish
+  back off between repeated transitions without retaining stale authority
+```
+
+Required gates:
+
+```text
+no unbounded same-run transition loop
+registry -> run lock order remains unchanged
+foreign attached run is never direct-freed
+owner-exit remote-free stress completes repeatedly on Windows
+existing smoke, safety, alignment, and BenchLab scaling rows pass
+```
+
+Implementation result:
+
+```text
+Windows diagnostic: retry=74 republish=58 detached=16 invalid=0
+Linux diagnostic:   retry=90 republish=74 detached=16 invalid=0
+Linux safety stress: PASS
+BenchLab q64 focused repeat: 30/30 PASS
+BenchLab scaling: 33/33 PASS, timeout 0
+original carryover guards: 15/15 PASS, timeout 0
+4K/a8192/R90/T4 median: about 6.99M ops/s
+```
 
 ## Restart Surface
 

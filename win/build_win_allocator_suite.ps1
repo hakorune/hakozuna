@@ -80,6 +80,7 @@ function Invoke-Hz8AllocatorMatrixBuild {
         @{
             Name = "hz8-medium-transition-inventory-diag"
             Output = "bench_mixed_ws_hz8_medium_transition_inventory_diag.exe"
+            SmokeOutput = "h8_smoke_medium_transition_inventory_diag.exe"
             ExtraFlags = $Hz8DefaultFlags + @(
                 "/DH8_ENABLE_DEBUG_STATS=1",
                 "/DH8_MEDIUM_BOUNDARY_DIAG=1"
