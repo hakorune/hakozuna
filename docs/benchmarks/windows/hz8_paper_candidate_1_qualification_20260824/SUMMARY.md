@@ -2,13 +2,16 @@
 
 Date: 2026-08-24
 
-Status: preliminary contract PASS; final clean-tree rerun required.
+Status: Windows contract QUALIFIED; full paper candidate remains QUALIFYING.
 
 ## Identity
 
 ```text
 allocator behavior base SHA:
   69ebb31333a84a2aeef33c5c9cd16c8acc2e6608
+
+qualification source commit:
+  13c6f4a65bfe1b87cbf86477d27f3affec2d0b82
 
 benchmark SHA:
   bc66b7cdfe7b2bd58306c56e2b5367e5f10cc5f9
@@ -17,10 +20,9 @@ candidate:
   hz8-paper-candidate-1 / QUALIFYING
 ```
 
-This run includes documentation and test-harness work in the allocator
-worktree. No file under `hakozuna-hz8/src/` or `hakozuna-hz8/include/` changed.
-Re-run from the clean qualification commit before changing the candidate to
-`FROZEN`.
+The final run started from a clean tracked worktree at the qualification source
+commit above. No file under `hakozuna-hz8/src/` or `hakozuna-hz8/include/`
+changed between the allocator behavior base and the qualification commit.
 
 ## Environment
 
@@ -92,14 +94,15 @@ The nonzero duplicate and invalid counts are expected exercised guard paths.
 
 | Artifact | SHA-256 |
 |---|---|
-| `bench_mixed_ws_hz8.exe` | `787D0B5C0CEACC36859648D2271FADC5A009DC6F3A03B01C6E1AC7AC2EEEFAE0` |
-| `h8_smoke_hz8.exe` | `D11E9FACD214548EF4E71FADBF769F2F9FC7DFED7084CC9F64AAE81C931CF47A` |
-| `h8_safety_stress_hz8.exe` | `9650DA4B34EE35BC78C6200C7867DD10C5ADEFBC1C8C5A3B7C7FE61A26ABCCD5` |
+| `bench_mixed_ws_hz8.exe` | `B2855794AB34CBCC1E84D848B1E4F2C21283CC5AE39E4D386992C1BB9A6DE7F3` |
+| `h8_smoke_hz8.exe` | `C5B53570AAC5AC0AD517804CE36EC6BD3AB81716BE69D7FA34FA38358AC1495E` |
+| `h8_safety_stress_hz8.exe` | `DDC31E234F1B0FE1D9D6C98BB59084B2597B0128C3F5D8CB638FAA366715975F` |
 
 Raw logs are private under:
 
 ```text
-private/raw-results/windows/hz8-paper-candidate-1-qualification/20260824/
+private/raw-results/windows/hz8-paper-candidate-1-qualification/
+  20260824-clean-13c6f4a6/
 ```
 
 ## Cross-Platform Contract Check
@@ -111,16 +114,14 @@ Ubuntu performance or paper-ranking evidence.
 Raw WSL logs are private under:
 
 ```text
-private/raw-results/wsl/hz8-paper-candidate-1-qualification/20260824/
+private/raw-results/wsl/hz8-paper-candidate-1-qualification/
+  20260824-clean-13c6f4a6/
 ```
 
 ## Remaining Before Freeze
 
-- commit the documentation and portable safety-test harness
-- repeat this qualification from a clean worktree
 - run native Ubuntu GCC/Clang qualification
 - run Windows owner-exit focused/scaling/carryover BenchLab gates
 - produce fresh Windows and native Ubuntu allocator matrices
 - run touched RSS and real-application lanes
 - complete the claim-evidence map
-

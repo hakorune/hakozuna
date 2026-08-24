@@ -44,4 +44,3 @@ Before submission, the author must be able to explain and check:
 AI assistance, including implementation, analysis, editing, and translation,
 must be recorded separately from human verification and disclosed according to
 the target venue's policy.
-

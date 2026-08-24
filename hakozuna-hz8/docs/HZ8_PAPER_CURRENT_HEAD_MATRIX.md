@@ -22,9 +22,9 @@ freeze contract:
 
 | Gate | Windows | Native Ubuntu | Evidence |
 |---|---|---|---|
-| Counter-free release build | PRELIMINARY PASS | WSL contract PASS; native PENDING | `docs/benchmarks/windows/hz8_paper_candidate_1_qualification_20260824/SUMMARY.md` |
-| API and alignment smoke | PRELIMINARY PASS | WSL contract PASS; native PENDING | same qualification summary |
-| Safety stress | PRELIMINARY PASS | WSL contract PASS; native PENDING | same qualification summary |
+| Counter-free release build | QUALIFIED PASS | WSL contract PASS; native PENDING | `docs/benchmarks/windows/hz8_paper_candidate_1_qualification_20260824/SUMMARY.md` |
+| API and alignment smoke | QUALIFIED PASS | WSL contract PASS; native PENDING | same qualification summary |
+| Safety stress | QUALIFIED PASS | WSL contract PASS; native PENDING | same qualification summary |
 | Owner-exit transition liveness | smoke PASS; focused gate PENDING | WSL contract PASS; native PENDING | same qualification summary |
 | Fresh allocator matrix | PENDING | PENDING | PENDING |
 | Touched RSS plateau | PENDING | PENDING | PENDING |
