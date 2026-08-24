@@ -11,65 +11,16 @@
 #include <string.h>
 #include <stdatomic.h>
 
+#include "h8_test_thread.h"
+
+typedef h8_test_thread_ret_t h8_smoke_thread_ret_t;
+typedef h8_test_thread_t h8_smoke_thread_t;
+#define H8_SMOKE_THREAD_RETVAL(code) H8_TEST_THREAD_RETVAL(code)
+#define H8_SMOKE_THREAD_RETVAL_PTR(ptr) H8_TEST_THREAD_RETVAL_PTR(ptr)
+#define h8_smoke_thread_create h8_test_thread_create
+#define h8_smoke_thread_join h8_test_thread_join
+
 #if defined(_WIN32)
-#ifndef WIN32_LEAN_AND_MEAN
-#define WIN32_LEAN_AND_MEAN
-#endif
-#include <windows.h>
-typedef void* h8_smoke_thread_ret_t;
-typedef struct H8SmokeThreadStart {
-  h8_smoke_thread_ret_t (*fn)(void*);
-  void* arg;
-  void* result;
-} H8SmokeThreadStart;
-typedef struct h8_smoke_thread_t {
-  HANDLE handle;
-  H8SmokeThreadStart* start;
-} h8_smoke_thread_t;
-#define H8_SMOKE_THREAD_RETVAL(code) ((void*)(uintptr_t)(code))
-#define H8_SMOKE_THREAD_RETVAL_PTR(ptr) (ptr)
-static DWORD WINAPI h8_smoke_thread_trampoline(void* arg) {
-  H8SmokeThreadStart* start = (H8SmokeThreadStart*)arg;
-  start->result = start->fn(start->arg);
-  return 0;
-}
-static int h8_smoke_thread_create(h8_smoke_thread_t* thread,
-                                  h8_smoke_thread_ret_t (*fn)(void*),
-                                  void* arg) {
-  H8SmokeThreadStart* start =
-      (H8SmokeThreadStart*)calloc(1, sizeof(*start));
-  if (!start) {
-    return -1;
-  }
-  start->fn = fn;
-  start->arg = arg;
-  thread->start = start;
-  thread->handle =
-      CreateThread(NULL, 0, h8_smoke_thread_trampoline, start, 0, NULL);
-  if (!thread->handle) {
-    free(start);
-    thread->start = NULL;
-    return -1;
-  }
-  return 0;
-}
-static int h8_smoke_thread_join(h8_smoke_thread_t thread, void** out) {
-  if (WaitForSingleObject(thread.handle, INFINITE) != WAIT_OBJECT_0) {
-    if (thread.handle) {
-      CloseHandle(thread.handle);
-    }
-    free(thread.start);
-    return -1;
-  }
-  if (out) {
-    *out = thread.start ? thread.start->result : NULL;
-  }
-  if (thread.handle) {
-    CloseHandle(thread.handle);
-  }
-  free(thread.start);
-  return 0;
-}
 static void h8_smoke_set_regular_adoption(int enabled) {
   if (enabled) {
     _putenv("H8_ENABLE_REGULAR_ADOPTION=1");
@@ -78,19 +29,6 @@ static void h8_smoke_set_regular_adoption(int enabled) {
   }
 }
 #else
-#include <pthread.h>
-typedef pthread_t h8_smoke_thread_t;
-typedef void* h8_smoke_thread_ret_t;
-#define H8_SMOKE_THREAD_RETVAL(code) ((void*)(uintptr_t)(code))
-#define H8_SMOKE_THREAD_RETVAL_PTR(ptr) (ptr)
-static int h8_smoke_thread_create(h8_smoke_thread_t* thread,
-                                  h8_smoke_thread_ret_t (*fn)(void*),
-                                  void* arg) {
-  return pthread_create(thread, NULL, fn, arg);
-}
-static int h8_smoke_thread_join(h8_smoke_thread_t thread, void** out) {
-  return pthread_join(thread, out);
-}
 static void h8_smoke_set_regular_adoption(int enabled) {
   if (enabled) {
     setenv("H8_ENABLE_REGULAR_ADOPTION", "1", 1);

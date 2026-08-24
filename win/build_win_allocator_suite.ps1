@@ -62,7 +62,13 @@ function Invoke-Hz8AllocatorMatrixBuild {
         "/DH8_MEDIUM_TRANSITION_INVENTORY_L1=1"
     )
     $hz8Variants = @(
-        @{ Name = "hz8"; Output = "bench_mixed_ws_hz8.exe"; ExtraFlags = $Hz8DefaultFlags },
+        @{
+            Name = "hz8"
+            Output = "bench_mixed_ws_hz8.exe"
+            SmokeOutput = "h8_smoke_hz8.exe"
+            SafetyOutput = "h8_safety_stress_hz8.exe"
+            ExtraFlags = $Hz8DefaultFlags
+        },
         @{
             Name = "hz8-medium-boundary-diag"
             Output = "bench_mixed_ws_hz8_medium_boundary_diag.exe"
@@ -435,7 +441,16 @@ function Invoke-Hz8AllocatorMatrixBuild {
             throw "HZ8 mixed_ws build failed for $($variant.Name) with exit code $LASTEXITCODE"
         }
         foreach ($testBuild in @(
-            @{ Output = $variant.SmokeOutput; Source = "tests\h8_smoke.c" }
+            @{
+                Output = $variant.SmokeOutput
+                Source = "tests\h8_smoke.c"
+                ExtraFlags = @("/DNDEBUG")
+            },
+            @{
+                Output = $variant.SafetyOutput
+                Source = "tests\h8_safety_stress.c"
+                ExtraFlags = @("/DH8_ENABLE_DEBUG_STATS=1")
+            }
         )) {
             if (-not $testBuild.Output) {
                 continue
@@ -443,11 +458,12 @@ function Invoke-Hz8AllocatorMatrixBuild {
             $testOutput = Join-Path $OutDir $testBuild.Output
             $testSource = Join-Path $Hz8Root $testBuild.Source
             $testArgs = @(
-                "/nologo", "/O2", "/DNDEBUG", "/std:c11", "/W3", "/MD",
+                "/nologo", "/O2", "/std:c11", "/W3", "/MD",
                 "/I$Hz8Root\include", "/I$Hz8Root\src"
             )
             $testArgs += $Hz8CommonFlags
             $testArgs += $variant.ExtraFlags
+            $testArgs += $testBuild.ExtraFlags
             $testArgs += $Hz8Sources
             $testArgs += $testSource
             $testArgs += "/Fe:$testOutput"

@@ -1,6 +1,6 @@
 #include "../include/h8.h"
+#include "h8_test_thread.h"
 
-#include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -133,13 +133,13 @@ static void* free_range_worker(void* arg) {
 }
 
 static int owner_exit_foreign_free_stress(void) {
-  pthread_t src;
-  if (pthread_create(&src, NULL, owner_exit_source, NULL) != 0) {
-    perror("pthread_create source");
+  h8_test_thread_t src;
+  if (h8_test_thread_create(&src, owner_exit_source, NULL) != 0) {
+    fprintf(stderr, "thread create source failed\n");
     return 0;
   }
   void* rc = NULL;
-  if (pthread_join(src, &rc) != 0 || rc != NULL) {
+  if (h8_test_thread_join(src, &rc) != 0 || rc != NULL) {
     fprintf(stderr, "source failed\n");
     return 0;
   }
@@ -150,20 +150,20 @@ static int owner_exit_foreign_free_stress(void) {
     }
   }
 
-  pthread_t tids[H8_STRESS_THREADS];
+  h8_test_thread_t tids[H8_STRESS_THREADS];
   FreeRange ranges[H8_STRESS_THREADS];
   size_t step = H8_STRESS_PTRS / H8_STRESS_THREADS;
   for (size_t t = 0; t < H8_STRESS_THREADS; ++t) {
     ranges[t].begin = t * step;
     ranges[t].end = (t + 1u == H8_STRESS_THREADS) ? H8_STRESS_PTRS : (t + 1u) * step;
-    if (pthread_create(&tids[t], NULL, free_range_worker, &ranges[t]) != 0) {
-      perror("pthread_create freer");
+    if (h8_test_thread_create(&tids[t], free_range_worker, &ranges[t]) != 0) {
+      fprintf(stderr, "thread create freer failed\n");
       return 0;
     }
   }
   for (size_t t = 0; t < H8_STRESS_THREADS; ++t) {
-    if (pthread_join(tids[t], NULL) != 0) {
-      perror("pthread_join freer");
+    if (h8_test_thread_join(tids[t], NULL) != 0) {
+      fprintf(stderr, "thread join freer failed\n");
       return 0;
     }
   }
@@ -182,26 +182,29 @@ static void* duplicate_free_worker(void* arg) {
 }
 
 static int remote_duplicate_stress(void) {
-  pthread_t src;
-  if (pthread_create(&src, NULL, owner_exit_source, NULL) != 0) {
-    perror("pthread_create duplicate source");
+  h8_test_thread_t src;
+  if (h8_test_thread_create(&src, owner_exit_source, NULL) != 0) {
+    fprintf(stderr, "thread create duplicate source failed\n");
     return 0;
   }
   void* rc = NULL;
-  if (pthread_join(src, &rc) != 0 || rc != NULL) {
+  if (h8_test_thread_join(src, &rc) != 0 || rc != NULL) {
     fprintf(stderr, "duplicate source failed\n");
     return 0;
   }
   void* p = g_ptrs[0];
-  pthread_t a;
-  pthread_t b;
-  if (pthread_create(&a, NULL, duplicate_free_worker, p) != 0 ||
-      pthread_create(&b, NULL, duplicate_free_worker, p) != 0) {
-    perror("pthread_create duplicate freer");
+  h8_test_thread_t a;
+  h8_test_thread_t b;
+  if (h8_test_thread_create(&a, duplicate_free_worker, p) != 0 ||
+      h8_test_thread_create(&b, duplicate_free_worker, p) != 0) {
+    fprintf(stderr, "thread create duplicate freer failed\n");
     return 0;
   }
-  pthread_join(a, NULL);
-  pthread_join(b, NULL);
+  if (h8_test_thread_join(a, NULL) != 0 ||
+      h8_test_thread_join(b, NULL) != 0) {
+    fprintf(stderr, "thread join duplicate freer failed\n");
+    return 0;
+  }
   if (h8_route(p) == H8_ROUTE_VALID) {
     fprintf(stderr, "duplicate free left pointer valid\n");
     return 0;
