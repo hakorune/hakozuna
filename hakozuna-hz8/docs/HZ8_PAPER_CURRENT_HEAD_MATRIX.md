@@ -1,0 +1,51 @@
+# HZ8 Current-HEAD Paper Matrix
+
+Status: PENDING qualification; no current-head ranking is published here yet.
+
+## Frozen Inputs
+
+```text
+allocator candidate:
+  hz8-paper-candidate-1
+
+allocator behavior base SHA:
+  69ebb31333a84a2aeef33c5c9cd16c8acc2e6608
+
+benchmark SHA:
+  bc66b7cdfe7b2bd58306c56e2b5367e5f10cc5f9
+
+freeze contract:
+  HZ8_PAPER_FREEZE_L0.md
+```
+
+## Qualification State
+
+| Gate | Windows | Native Ubuntu | Evidence |
+|---|---|---|---|
+| Counter-free release build | PRELIMINARY PASS | WSL contract PASS; native PENDING | `docs/benchmarks/windows/hz8_paper_candidate_1_qualification_20260824/SUMMARY.md` |
+| API and alignment smoke | PRELIMINARY PASS | WSL contract PASS; native PENDING | same qualification summary |
+| Safety stress | PRELIMINARY PASS | WSL contract PASS; native PENDING | same qualification summary |
+| Owner-exit transition liveness | smoke PASS; focused gate PENDING | WSL contract PASS; native PENDING | same qualification summary |
+| Fresh allocator matrix | PENDING | PENDING | PENDING |
+| Touched RSS plateau | PENDING | PENDING | PENDING |
+| Real application | PENDING | PENDING | PENDING |
+| Existing-lane ablation | PENDING | PENDING | PENDING |
+
+## Publication Rule
+
+No performance number may be added until the row records:
+
+```text
+machine and OS
+compiler and effective flags
+allocator binary hash
+workload manifest or exact command
+raw result directory
+RUNS and batch count
+median, p25, minimum, and failure count
+peak, steady, and final RSS where applicable
+```
+
+The historical 2026-06-30 matrix in
+`HZ8_PAPER_PUBLIC_MATRIX_UBUNTU_X86_64.md` is context only and must not be
+copied into this document.

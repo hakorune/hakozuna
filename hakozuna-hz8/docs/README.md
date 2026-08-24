@@ -8,6 +8,9 @@
 - `HZ8_WINDOWS_LANE_STATUS_L1.md`: supported/candidate/diagnostic lane map
 - `HZ8_LINUX_LANE_STATUS_L1.md`: Linux default, opt-in, and closed lane map
 - `HZ8_RESEARCH_INTEGRATION_ROADMAP_L0.md`: HZ10-HZ12 evidence integration
+- `HZ8_PAPER_FREEZE_L0.md`: current-HEAD paper candidate identity, gates, and freeze rules
+- `HZ8_PAPER_CLAIM_EVIDENCE_MAP.md`: claim-to-result audit and human verification record
+- `HZ8_PAPER_CURRENT_HEAD_MATRIX.md`: candidate qualification table and fresh result destination
 - `HZ8_REUSABLE_SPAN_MAGAZINE_L1.md`: promoted Mag16 default record
 - `HZ8_REUSABLE_SPAN_MAG32_L1.md`: larger/local opt-in capacity candidate
 - `HZ8_MEDIUM_FIXED8K_COST_AUDIT_L0.md`: medium common-entry assembly/cost and L1 path audit
@@ -27,11 +30,15 @@
 - `HZ8_SMALL_TRANSITION_INVENTORY_L1.md`: next owner-local exhausted-to-available span inventory contract
 - `../../docs/benchmarks/windows/HZ8_SMALL_PARTIAL_RECOVERY_20260713.md`: Windows default/original/P1 LCG and xorshift R5 gate
 
-## Frozen Public Baseline
+## Paper Evidence
+
+- `HZ8_PAPER_FREEZE_L0.md`: active current-HEAD candidate qualification
+- `HZ8_PAPER_PUBLIC_MATRIX_UBUNTU_X86_64.md`: historical 2026-06-30 snapshot; not current-HEAD evidence
+
+## Frozen Historical Baseline
 
 - `HZ8_MEDIUM_KEEP_REFILL_EMPTY_L1.md`
 - `HZ8_MEDIUM_RUN_V1_1_RC.md`
-- `HZ8_PAPER_PUBLIC_MATRIX_UBUNTU_X86_64.md`
 - `HZ8_PUBLIC_RELEASE_PREP.md`
 
 ## Benchmark Contracts

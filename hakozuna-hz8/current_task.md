@@ -1,6 +1,18 @@
 # HZ8 Current Task
 
-Updated: 2026-08-22
+Updated: 2026-08-24
+
+## Paper Freeze Candidate
+
+`69ebb31333a84a2aeef33c5c9cd16c8acc2e6608` is now
+`hz8-paper-candidate-1` in `QUALIFYING` state. New allocator behavior is paused
+for this candidate. Correctness, liveness, Windows/native-Linux release gates,
+fresh allocator matrices, and the claim-evidence audit must pass before an
+annotated freeze tag is created.
+
+The 2026-06-30 Ubuntu paper matrix is historical and must not be cited as the
+current candidate result. The freeze contract and exact benchmark SHA are in
+[`docs/HZ8_PAPER_FREEZE_L0.md`](docs/HZ8_PAPER_FREEZE_L0.md).
 
 ## Medium Remote-Free Transition Liveness
 

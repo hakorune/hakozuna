@@ -1,6 +1,12 @@
 # HZ8 Paper Data Snapshot
 
-Status: paper input / public matrix snapshot.
+Status: historical paper input / public matrix snapshot.
+
+> **Current-head warning:** this matrix was measured at allocator SHA
+> `e6307d8beb71de92156290b028a2ce98ee67827c` on 2026-06-30. It predates the
+> current HZ8 public default and `MediumTransitionResolve-L1`. Do not use it as
+> evidence for `hz8-paper-candidate-1`; follow `HZ8_PAPER_FREEZE_L0.md` and
+> produce a fresh matrix from the exact candidate SHA.
 
 This document is the paper-facing Ubuntu/Linux x86_64 benchmark snapshot for
 the current HZ8 release line. It keeps the claim modest:
