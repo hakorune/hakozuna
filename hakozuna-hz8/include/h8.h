@@ -725,6 +725,12 @@ typedef struct H8DebugStats {
 void h8_init(void);
 void h8_shutdown(void);
 void* h8_malloc(size_t size);
+/*
+ * Explicit aligned allocation. The default build supports the existing
+ * naturally aligned small path; research builds may add a narrow exact-size
+ * route without changing h8_malloc selection.
+ */
+void* h8_malloc_aligned(size_t size, size_t alignment);
 void* h8_calloc(size_t count, size_t size);
 void* h8_realloc(void* ptr, size_t size);
 void h8_free(void* ptr);
