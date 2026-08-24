@@ -9,6 +9,7 @@
 - `HZ8_LINUX_LANE_STATUS_L1.md`: Linux default, opt-in, and closed lane map
 - `HZ8_RESEARCH_INTEGRATION_ROADMAP_L0.md`: HZ10-HZ12 evidence integration
 - `HZ8_PAPER_FREEZE_L0.md`: current-HEAD paper candidate identity, gates, and freeze rules
+- `HZ8_ALIGNED_ALLOCATION_ROADMAP_L0.md`: exact-4K promotion and natural-medium aligned API boundary
 - `HZ8_PAPER_CLAIM_EVIDENCE_MAP.md`: claim-to-result audit and human verification record
 - `HZ8_PAPER_CURRENT_HEAD_MATRIX.md`: candidate qualification table and fresh result destination
 - `HZ8_REUSABLE_SPAN_MAGAZINE_L1.md`: promoted Mag16 default record

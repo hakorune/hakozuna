@@ -1,6 +1,28 @@
 # HZ8 Current Task
 
-Updated: 2026-08-24
+Updated: 2026-08-25
+
+## Exact-4K Aligned Research Sibling
+
+The exact-4K aligned small path is committed on the research branch
+`codex/hz8-exact4k-aligned-small` at `28537a0e`. It adds a core-owned
+`h8_malloc_aligned(size, alignment)` capability and reuses the existing 4 KiB
+small slot identity. The public default and paper-candidate behavior base are
+unchanged.
+
+Next order:
+
+```text
+1. Windows release promotion gate
+2. Ubuntu GCC/Clang contract and owner-exit gate
+3. exact-4K default decision
+4. medium natural-alignment proof
+5. 4097..65536 / align<=4096 research sibling
+```
+
+The canonical core/API design is
+[`docs/HZ8_ALIGNED_ALLOCATION_ROADMAP_L0.md`](docs/HZ8_ALIGNED_ALLOCATION_ROADMAP_L0.md).
+BenchLab commit `9cdcf01` owns the adapter and measurement contract.
 
 ## Paper Freeze Candidate
 
