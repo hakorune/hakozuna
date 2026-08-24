@@ -1,6 +1,7 @@
 # HZ8 Current-HEAD Paper Matrix
 
-Status: PENDING qualification; no current-head ranking is published here yet.
+Status: QUALIFYING; Windows build, safety, and transition-liveness contracts
+pass. No current-head ranking is published here yet.
 
 ## Frozen Inputs
 
@@ -12,7 +13,7 @@ allocator behavior base SHA:
   69ebb31333a84a2aeef33c5c9cd16c8acc2e6608
 
 benchmark SHA:
-  bc66b7cdfe7b2bd58306c56e2b5367e5f10cc5f9
+  bd908c008945fc209950fb4304baab156b0fb23a
 
 freeze contract:
   HZ8_PAPER_FREEZE_L0.md
@@ -25,7 +26,7 @@ freeze contract:
 | Counter-free release build | QUALIFIED PASS | WSL contract PASS; native PENDING | `docs/benchmarks/windows/hz8_paper_candidate_1_qualification_20260824/SUMMARY.md` |
 | API and alignment smoke | QUALIFIED PASS | WSL contract PASS; native PENDING | same qualification summary |
 | Safety stress | QUALIFIED PASS | WSL contract PASS; native PENDING | same qualification summary |
-| Owner-exit transition liveness | smoke PASS; focused gate PENDING | WSL contract PASS; native PENDING | same qualification summary |
+| Owner-exit transition liveness | QUALIFIED PASS: 30/30 focused, 33/33 scaling, 15/15 carryover, timeout 0 | WSL contract PASS; native PENDING | same qualification summary |
 | Fresh allocator matrix | PENDING | PENDING | PENDING |
 | Touched RSS plateau | PENDING | PENDING | PENDING |
 | Real application | PENDING | PENDING | PENDING |

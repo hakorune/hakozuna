@@ -65,6 +65,21 @@ original carryover guards: 15/15 PASS, timeout 0
 4K/a8192/R90/T4 median: about 6.99M ops/s
 ```
 
+Current-candidate Windows requalification on 2026-08-24:
+
+```text
+Hakozuna HEAD:       05f9abbef5f89adadf6b7bcf0c1d3d76fa7c0cee
+behavior base:       69ebb31333a84a2aeef33c5c9cd16c8acc2e6608
+source tip:          2aa562016231b204528ebe189a0bb72d013e371a
+BenchLab HEAD:       bd908c008945fc209950fb4304baab156b0fb23a
+focused q64:         30/30 PASS
+scaling matrix:      33/33 PASS
+carryover guards:    15/15 PASS
+timeout/stderr:      0/0
+raw qualification:  private/raw-results/windows/
+                    hz8-paper-candidate-1-liveness/20260824_160031_279/
+```
+
 ## Restart Surface
 
 ```text

@@ -26,7 +26,7 @@ candidate behavior:
   MediumTransitionResolve-L1
 
 benchmark repository SHA:
-  bc66b7cdfe7b2bd58306c56e2b5367e5f10cc5f9
+  bd908c008945fc209950fb4304baab156b0fb23a
 
 candidate label:
   hz8-paper-candidate-1
@@ -204,6 +204,15 @@ The safety binary enables diagnostics and is never used for speed ranking.
 & .\win\build_win_allocator_suite.ps1 -OnlyHz8
 & .\out_win_suite\h8_smoke_hz8.exe
 & .\out_win_suite\h8_safety_stress_hz8.exe
+```
+
+The separate BenchLab owner-transition gate is repository-owned and records
+the candidate base, allocator source tip, BenchLab SHA, adapter hash, timeout,
+and all raw run roots:
+
+```powershell
+Set-Location Z:\TextureVoice_local\git\allocator-bench-lab
+.\win\run_hz8_paper_candidate_liveness_gate.ps1
 ```
 
 On Linux, force a rebuild when validating a checked-out candidate so stale

@@ -14,7 +14,7 @@ qualification source commit:
   13c6f4a65bfe1b87cbf86477d27f3affec2d0b82
 
 benchmark SHA:
-  bc66b7cdfe7b2bd58306c56e2b5367e5f10cc5f9
+  bd908c008945fc209950fb4304baab156b0fb23a
 
 candidate:
   hz8-paper-candidate-1 / QUALIFYING
@@ -73,6 +73,9 @@ The safety executable is diagnostic and must not be speed-ranked.
 | counter-free default build | 1 | PASS |
 | owner-exit/default smoke | 10 | 10/10 PASS |
 | boundary/owner-exit/duplicate safety stress | 5 | 5/5 PASS |
+| BenchLab focused owner-transition q64 | 30 | 30/30 PASS |
+| BenchLab a8192 scaling matrix | 3 x 11 rows | 33/33 PASS |
+| BenchLab carryover guards | 3 x 5 rows | 15/15 PASS |
 
 Stable smoke output:
 
@@ -118,10 +121,57 @@ private/raw-results/wsl/hz8-paper-candidate-1-qualification/
   20260824-clean-13c6f4a6/
 ```
 
+## BenchLab Owner-Transition Liveness
+
+The tracked BenchLab gate rebuilds the adapter from the clean candidate
+worktree and fails closed on a candidate-base mismatch, timeout, failed or
+incomplete worker, or non-empty stderr log:
+
+```powershell
+Set-Location Z:\TextureVoice_local\git\allocator-bench-lab
+.\win\run_hz8_paper_candidate_liveness_gate.ps1
+```
+
+Identity and artifact:
+
+```text
+Hakozuna HEAD:
+  05f9abbef5f89adadf6b7bcf0c1d3d76fa7c0cee
+
+allocator behavior base:
+  69ebb31333a84a2aeef33c5c9cd16c8acc2e6608
+
+allocator source tip:
+  2aa562016231b204528ebe189a0bb72d013e371a
+
+BenchLab HEAD:
+  bd908c008945fc209950fb4304baab156b0fb23a
+
+benchlab_hz8.dll SHA-256:
+  6B87FD629B5026FCD5DB9215BA8BCD1876403FAE5F0ED84DFE8B35D6A1EC1CB6
+```
+
+Results:
+
+| Gate | Contract | Result |
+|---|---|---|
+| focused q64 | 1 row x repeat 30, 5 s timeout | 30/30 PASS |
+| a8192 scaling | 11 rows x repeat 3, 10 s timeout | 33/33 PASS |
+| carryover | 5 rows x repeat 3, 30 s timeout | 15/15 PASS |
+
+All 60 isolated workers completed with timeout 0 and stderr 0. The tiny focused
+row is a liveness gate, not a speed-ranking row.
+
+Raw result:
+
+```text
+private/raw-results/windows/hz8-paper-candidate-1-liveness/
+  20260824_160031_279/
+```
+
 ## Remaining Before Freeze
 
 - run native Ubuntu GCC/Clang qualification
-- run Windows owner-exit focused/scaling/carryover BenchLab gates
 - produce fresh Windows and native Ubuntu allocator matrices
 - run touched RSS and real-application lanes
 - complete the claim-evidence map
