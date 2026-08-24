@@ -5,7 +5,7 @@
 .PHONY: preload-v2-rollback smoke-v2-rollback safety-stress-v2-rollback bench-release-v2-rollback general-medium-default-gate preload-page8k-r3 smoke-page8k-r3 smoke-page8k-api-r3 safety-stress-page8k-r3 bench-release-page8k-r3 preload-page8k-r3-target-dispatch smoke-page8k-r3-target-dispatch smoke-page8k-api-r3-target-dispatch smoke-page8k-api-r3-target-dispatch-diag safety-stress-page8k-r3-target-dispatch bench-release-page8k-r3-target-dispatch bench-release-page8k-r3-target-dispatch-diag bench-release-page-general preload-page-general-entry-boundary smoke-page-general-entry-boundary smoke-page-general-entry-boundary-api safety-stress-page-general-entry-boundary bench-release-page-general-entry-boundary page-general-entry-boundary-gate smoke-page8k-r3-unified-domain-shadow safety-stress-page8k-r3-unified-domain-shadow bench-release-page8k-r3-unified-domain-shadow preload-page8k-r3-unified-domain-kind smoke-page8k-r3-unified-domain-kind safety-stress-page8k-r3-unified-domain-kind bench-release-page8k-r3-unified-domain-kind smoke-page8k-r3-unified-domain-stable safety-stress-page8k-r3-unified-domain-stable bench-release-page8k-r3-unified-domain-stable smoke-page8k-r3-unified-page8k-record safety-stress-page8k-r3-unified-page8k-record bench-release-page8k-r3-unified-page8k-record smoke-page8k-r3-unified-medium-record safety-stress-page8k-r3-unified-medium-record bench-release-page8k-r3-unified-medium-record smoke-page8k-r3-owner-witness safety-stress-page8k-r3-owner-witness bench-release-page8k-r3-owner-witness preload-page8k-range4097 smoke-page8k-range4097 safety-stress-page8k-range4097 bench-release-page8k-range4097 audit-fixed8k-path
 .PHONY: preload-small-available4k smoke-small-available4k safety-stress-small-available4k bench-release-small-available4k
 .PHONY: preload-small-available2k4k smoke-small-available2k4k safety-stress-small-available2k4k bench-release-small-available2k4k
-.PHONY: smoke-exact4k-aligned safety-stress-exact4k-aligned bench-release-exact4k-aligned
+.PHONY: smoke-exact4k-aligned safety-stress-exact4k-aligned bench-release-exact4k-aligned medium-natural-alignment
 .PHONY: preload-small-partial-depot preload-small-partial-transition-only preload-small-partial-cold-activate preload-small-partial-hint1 preload-small-partial-cold-free smoke-small-partial-depot smoke-small-partial-transition-only smoke-small-partial-cold-activate smoke-small-partial-hint1 smoke-small-partial-cold-free safety-stress-small-partial-depot safety-stress-small-partial-transition-only safety-stress-small-partial-cold-activate safety-stress-small-partial-hint1 safety-stress-small-partial-cold-free bench-release-small-partial-depot bench-release-small-partial-depot-diag bench-release-small-partial-transition-only bench-release-small-partial-transition-only-diag bench-release-small-partial-cold-activate bench-release-small-partial-cold-activate-diag bench-release-small-partial-hint1 bench-release-small-partial-hint1-diag bench-release-small-partial-cold-free bench-release-small-partial-cold-free-diag small-partial-depot-gate small-partial-recovery-gate small-transition-inventory-gate small-transition-inventory-redis-gate small-transition-inventory-final-gate preload-small-transition-inventory preload-pre-transition-rollback smoke-small-transition-inventory smoke-pre-transition-rollback safety-stress-small-transition-inventory safety-stress-pre-transition-rollback bench-release-small-transition-inventory bench-release-small-transition-inventory-diag bench-release-post-rss-control bench-release-pre-transition-post-rss-control bench-release-small-transition-inventory-post-rss-control preload-medium-transition-inventory smoke-medium-transition-inventory safety-stress-medium-transition-inventory bench-release-medium-transition-inventory bench-release-medium-transition-inventory-diag medium-transition-inventory-gate
 .NOTPARALLEL: clean
 
@@ -62,6 +62,7 @@ SMOKE_SRC := $(SRC) $(ROOT)/tests/h8_smoke.c
 SAFETY_STRESS_SRC := $(SRC) $(ROOT)/tests/h8_safety_stress.c
 CARRYOVER_GATE_SRC := $(SRC) $(ROOT)/tests/h8_carryover_gate.c
 EXACT4K_ALIGNED_CONTRACT_SRC := $(SRC) $(ROOT)/tests/h8_exact4k_aligned_contract.c
+MEDIUM_NATURAL_ALIGNMENT_SRC := $(SRC) $(ROOT)/tests/h8_medium_natural_alignment_contract.c
 MEDIUM_LAZY_SATURATION_SRC := $(SRC) $(ROOT)/tests/h8_medium_lazy_saturation.c
 PRELOAD_SMOKE_SRC := $(ROOT)/tests/h8_preload_smoke.c
 BENCH_SUPPORT_SRC := $(ROOT)/bench/h8_bench_support.c
@@ -140,6 +141,8 @@ smoke-small-transition-inventory: $(ROOT)/h8_smoke_small_transition_inventory
 smoke-medium-transition-inventory: $(ROOT)/h8_smoke_medium_transition_inventory
 
 smoke-exact4k-aligned: $(ROOT)/h8_exact4k_aligned_contract
+
+medium-natural-alignment: $(ROOT)/h8_medium_natural_alignment_contract
 
 smoke-pre-transition-rollback: $(ROOT)/h8_smoke_pre_transition_rollback
 
@@ -688,6 +691,9 @@ $(ROOT)/h8_smoke_medium_transition_inventory: $(SMOKE_SRC) $(HEADERS)
 
 $(ROOT)/h8_exact4k_aligned_contract: $(EXACT4K_ALIGNED_CONTRACT_SRC) $(HEADERS)
 	$(CC) $(DEBUG_CFLAGS) $(HZ8_EXACT4K_ALIGNED_CFLAGS) $(INC) -o $@ $(EXACT4K_ALIGNED_CONTRACT_SRC) $(LDFLAGS) $(LDLIBS)
+
+$(ROOT)/h8_medium_natural_alignment_contract: $(MEDIUM_NATURAL_ALIGNMENT_SRC) $(HEADERS)
+	$(CC) $(DEBUG_CFLAGS) $(HZ8_DEFAULT_CFLAGS) $(INC) -o $@ $(MEDIUM_NATURAL_ALIGNMENT_SRC) $(LDFLAGS) $(LDLIBS)
 
 $(ROOT)/h8_smoke_largedirect: $(SMOKE_SRC) $(HEADERS)
 	$(CC) $(DEBUG_CFLAGS) $(MEDIUM_BUDGET_CFLAGS) $(INC) -DH8_LARGE_DIRECT_OWNED_L1 -o $@ $(SMOKE_SRC) $(LDFLAGS) $(LDLIBS)
