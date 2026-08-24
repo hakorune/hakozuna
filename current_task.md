@@ -1,8 +1,6 @@
 # Current Task
 This root file is the short project orientation ledger. Do not add chronological logs here.
-
 ## Active Work
-
 ```text
 Primary family:
   HZ8 allocator development and benchmarking
@@ -15,16 +13,17 @@ Current direction:
   carryover is GCC/Clang 15/15 qualified. Current Linux/Windows default is SmallTransitionInventory + KeepRefill + GeneralMediumPage + EntryBoundary,
   with preload-surface and remote span-lease publish hardening. The previous
   HZ8-v2 behavior remains an explicit rollback/reproduction lane.
+  Native Ubuntu current-head matrix: GCC 600/600 at 2cecc55f across five
+  allocators; timeout/crash/stderr/switching 0. Raw: private/raw-results/linux/
+  hz8-paper-candidate-1-matrix/20260824T230037+0900/; full-payload RSS plateau,
+  Windows matrix, and real-application evidence stay open for C3.
   HZ9 in hakozuna-hz9/ is now frozen archived throughput research evidence.
-  HZ9 ProductEntry-L0 and substrate probes remain useful design history, but
-  no new HZ9 behavior boxes are active unless an explicit unarchive box is
-  opened.
+  HZ9 ProductEntry-L0 and substrate probes remain useful history; no new HZ9
+  behavior boxes are active unless an explicit unarchive box is opened.
   HZ10 in hakozuna-hz10/: active macro/shim speed/RSS-aware research candidate;
   not HZ8 replacement.
-  HZ11 in hakozuna-hz11/: speed-first research line with Linux fine128
-  evidence and Windows bring-up lanes. It is the tcmalloc-shaped
-  front-end/transfer-cache/span experiment, not a faster HZ10 and not an HZ8
-  replacement.
+  HZ11 in hakozuna-hz11/: speed-first Linux fine128/Windows bring-up line; it
+  is the tcmalloc-shaped front-end/transfer-cache/span experiment, not HZ8.
   HZ12 in hakozuna-hz12/: Windows-first advisory-ownership research line.
   It starts shadow-only from HZ11 cross-owner evidence and targets reclaimable
   spans / low RSS without adding owner work to the free hot path. Its bounded
