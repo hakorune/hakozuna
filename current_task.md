@@ -11,8 +11,8 @@ New tool:
   with macOS as the next desktop target.
   Its MVP is documentation-first under hakozuna-bench-lab/.
 Current direction:
-  HZ8 is the public recommended balanced allocator line. Current Linux and
-  Windows default is SmallTransitionInventory + KeepRefill + GeneralMediumPage + EntryBoundary,
+  HZ8 is the public recommended balanced allocator line; native Ubuntu paper
+  carryover is GCC/Clang 15/15 qualified. Current Linux/Windows default is SmallTransitionInventory + KeepRefill + GeneralMediumPage + EntryBoundary,
   with preload-surface and remote span-lease publish hardening. The previous
   HZ8-v2 behavior remains an explicit rollback/reproduction lane.
   HZ9 in hakozuna-hz9/ is now frozen archived throughput research evidence.

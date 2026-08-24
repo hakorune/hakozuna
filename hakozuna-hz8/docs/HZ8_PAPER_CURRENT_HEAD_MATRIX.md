@@ -1,7 +1,8 @@
 # HZ8 Current-HEAD Paper Matrix
 
-Status: QUALIFYING; Windows build, safety, and transition-liveness contracts
-pass. No current-head ranking is published here yet.
+Status: QUALIFYING; Windows and native Ubuntu build, safety, and
+transition-liveness contracts pass. No current-head ranking is published here
+yet.
 
 ## Frozen Inputs
 
@@ -24,9 +25,9 @@ freeze contract:
 | Gate | Windows | Native Ubuntu | Evidence |
 |---|---|---|---|
 | Counter-free release build | QUALIFIED PASS | WSL contract PASS; native PENDING | `docs/benchmarks/windows/hz8_paper_candidate_1_qualification_20260824/SUMMARY.md` |
-| API and alignment smoke | QUALIFIED PASS | WSL contract PASS; native PENDING | same qualification summary |
-| Safety stress | QUALIFIED PASS | WSL contract PASS; native PENDING | same qualification summary |
-| Owner-exit transition liveness | QUALIFIED PASS: 30/30 focused, 33/33 scaling, 15/15 carryover, timeout 0 | WSL contract PASS; native PENDING | same qualification summary |
+| API and alignment smoke | QUALIFIED PASS | QUALIFIED PASS: native Ubuntu GCC/Clang | same native qualification result |
+| Safety stress | QUALIFIED PASS | QUALIFIED PASS: native Ubuntu GCC/Clang | same native qualification result |
+| Owner-exit transition liveness | QUALIFIED PASS: 30/30 focused, 33/33 scaling, 15/15 carryover, timeout 0 | QUALIFIED PASS: GCC 15/15 and Clang 15/15 carryover, transition 3/3, timeout/crash/stderr 0 | `private/raw-results/windows/hz8-paper-candidate-1-liveness/20260824_160031_279/`; `private/raw-results/linux/hz8-paper-candidate-1-carryover/20260824T215810+0900/` |
 | Fresh allocator matrix | PENDING | PENDING | PENDING |
 | Touched RSS plateau | PENDING | PENDING | PENDING |
 | Real application | PENDING | PENDING | PENDING |

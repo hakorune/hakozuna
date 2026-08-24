@@ -1,6 +1,7 @@
 .PHONY: all clean smoke smoke-reusable-span-mag16 smoke-mediumupper48 safety-stress safety-stress-reusable-span-mag16 medium-lazy-saturation preload preload-reusable-span-mag16 preload-smoke bench bench-activefulldefer8 bench-defer4mediumcapacity bench-defer8mediumcapacity bench-remoteactivefullbudget bench-mediumcapacitybudget bench-medium64k2 bench-mediumchunk bench-mediumshardchunk bench-mediumupper48 bench-mediumv12_48k2 bench-mediumfreecache bench-mediumrefillhint bench-mediumrefillcandidate bench-mediumavailable bench-mediumdemand64 bench-mediumlocalfasttier bench-hz9mediumlocalmagshadow bench-release bench-release-reusable-span-mag16 bench-release-audit bench-release-upper1p5 bench-release-upper3072 bench-release-mediumnolazy bench-release-mediumfreecache bench-release-mediumrefillhint bench-release-mediumrefillcandidate bench-release-mediumavailable bench-release-mediumavailableinline bench-release-mediumdemand64 bench-release-mediumlocalfasttier bench-release-hz9mediumlocalmagshadow bench-release-mediumceiling-noslotstate bench-release-mediumceiling-freepending bench-release-mediumceiling-combined bench-release-mediummadvfree bench-release-mediumlazy bench-release-medium64k2 bench-release-mediumchunk bench-release-mediumshardchunk bench-release-mediumupper48 bench-release-mediumv12_48k2 preload-mediumnolazy preload-medium64k2 preload-mediumchunk preload-mediummadvfree preload-mediumlazy preload-mediumkeeprefillempty medium-v1-gate medium-retention-closeout medium-retention-closeout-chunk medium-retention-closeout-madvfree medium-retention-closeout-lazy medium-chunk-paired-gate medium-shardchunk-paired-gate medium-lazy-paired-gate medium-sizepolicy-paired-gate medium-64k2-budget-paired-gate remote-micro remote-micro-release
 .PHONY: preload-largedirectdefault preload-largedirectmmap preload-largedirectpurgecache preload-largedirectrecyclecache preload-largedirecthotcoldshadow preload-largedirecthotcoldcache preload-largedirectshardedhotshadow preload-largedirectshardedhotcache preload-remotespanlease bench-release-largedirectdefault bench-release-largedirectmmap bench-release-largedirectpurgecache bench-release-largedirectrecyclecache bench-release-largedirecthotcoldshadow bench-release-largedirecthotcoldcache bench-release-largedirectshardedhotshadow bench-release-largedirectshardedhot128_32 bench-release-largedirectshardedhot128_64 bench-release-largedirectshardedhot192_32 bench-release-largedirectshardedhotcache
 .PHONY: preload-reusable-span-mag32 smoke-reusable-span-mag32 safety-stress-reusable-span-mag32 bench-release-reusable-span-mag32
+.PHONY: carryover-gate
 .PHONY: preload-v2-rollback smoke-v2-rollback safety-stress-v2-rollback bench-release-v2-rollback general-medium-default-gate preload-page8k-r3 smoke-page8k-r3 smoke-page8k-api-r3 safety-stress-page8k-r3 bench-release-page8k-r3 preload-page8k-r3-target-dispatch smoke-page8k-r3-target-dispatch smoke-page8k-api-r3-target-dispatch smoke-page8k-api-r3-target-dispatch-diag safety-stress-page8k-r3-target-dispatch bench-release-page8k-r3-target-dispatch bench-release-page8k-r3-target-dispatch-diag bench-release-page-general preload-page-general-entry-boundary smoke-page-general-entry-boundary smoke-page-general-entry-boundary-api safety-stress-page-general-entry-boundary bench-release-page-general-entry-boundary page-general-entry-boundary-gate smoke-page8k-r3-unified-domain-shadow safety-stress-page8k-r3-unified-domain-shadow bench-release-page8k-r3-unified-domain-shadow preload-page8k-r3-unified-domain-kind smoke-page8k-r3-unified-domain-kind safety-stress-page8k-r3-unified-domain-kind bench-release-page8k-r3-unified-domain-kind smoke-page8k-r3-unified-domain-stable safety-stress-page8k-r3-unified-domain-stable bench-release-page8k-r3-unified-domain-stable smoke-page8k-r3-unified-page8k-record safety-stress-page8k-r3-unified-page8k-record bench-release-page8k-r3-unified-page8k-record smoke-page8k-r3-unified-medium-record safety-stress-page8k-r3-unified-medium-record bench-release-page8k-r3-unified-medium-record smoke-page8k-r3-owner-witness safety-stress-page8k-r3-owner-witness bench-release-page8k-r3-owner-witness preload-page8k-range4097 smoke-page8k-range4097 safety-stress-page8k-range4097 bench-release-page8k-range4097 audit-fixed8k-path
 .PHONY: preload-small-available4k smoke-small-available4k safety-stress-small-available4k bench-release-small-available4k
 .PHONY: preload-small-available2k4k smoke-small-available2k4k safety-stress-small-available2k4k bench-release-small-available2k4k
@@ -57,6 +58,7 @@ HEADERS := $(wildcard $(ROOT)/src/*.h) $(wildcard $(ROOT)/src/*.inc) $(wildcard 
 CORE_SRC := $(filter-out $(ROOT)/src/h8_preload_boundary.c,$(SRC))
 SMOKE_SRC := $(SRC) $(ROOT)/tests/h8_smoke.c
 SAFETY_STRESS_SRC := $(SRC) $(ROOT)/tests/h8_safety_stress.c
+CARRYOVER_GATE_SRC := $(SRC) $(ROOT)/tests/h8_carryover_gate.c
 MEDIUM_LAZY_SATURATION_SRC := $(SRC) $(ROOT)/tests/h8_medium_lazy_saturation.c
 PRELOAD_SMOKE_SRC := $(ROOT)/tests/h8_preload_smoke.c
 BENCH_SUPPORT_SRC := $(ROOT)/bench/h8_bench_support.c
@@ -173,6 +175,8 @@ smoke-largedirect: $(ROOT)/h8_smoke_largedirect
 smoke-mediumupper48: $(ROOT)/h8_smoke_mediumupper48
 
 safety-stress: $(ROOT)/h8_safety_stress
+
+carryover-gate: $(ROOT)/h8_carryover_gate
 
 safety-stress-v2-rollback: $(ROOT)/h8_safety_stress_v2_rollback
 
@@ -681,6 +685,9 @@ $(ROOT)/h8_smoke_mediumupper48: $(SMOKE_SRC) $(HEADERS)
 
 $(ROOT)/h8_safety_stress: $(SAFETY_STRESS_SRC) $(HEADERS)
 	$(CC) $(DEBUG_CFLAGS) $(HZ8_DEFAULT_CFLAGS) $(INC) -o $@ $(SAFETY_STRESS_SRC) $(LDFLAGS) $(LDLIBS)
+
+$(ROOT)/h8_carryover_gate: $(CARRYOVER_GATE_SRC) $(HEADERS)
+	$(CC) $(DEBUG_CFLAGS) $(HZ8_DEFAULT_CFLAGS) $(INC) -o $@ $(CARRYOVER_GATE_SRC) $(LDFLAGS) $(LDLIBS)
 
 $(ROOT)/h8_safety_stress_v2_rollback: $(SAFETY_STRESS_SRC) $(HEADERS)
 	$(CC) $(DEBUG_CFLAGS) $(HZ8_V2_ROLLBACK_CFLAGS) $(INC) -o $@ $(SAFETY_STRESS_SRC) $(LDFLAGS) $(LDLIBS)
