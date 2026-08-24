@@ -655,3 +655,58 @@ descriptorless governor
 
 The next implementation should be a narrow metadata layout experiment, not a
 new allocator policy.
+
+## 2026-08-25 Cleanup Wave: Source Size Boundary
+
+The remaining large HZ6 and Windows comparison modules were split without
+changing allocator behavior or benchmark flags. The root translation units
+remain the stable entry points; the extracted files are included or dot-sourced
+in the same scope as before.
+
+```text
+api/hz6_allocator_malloc.c:
+  public hz6_malloc entry -> api/hz6_allocator_malloc_entry.inc
+
+api/hz6_allocator_remote_pending_inbox.c:
+  external ticket publish/resolve path ->
+  api/hz6_allocator_remote_pending_inbox_external.inc
+
+bench/hz6_allocator_bench.c:
+  remote/reuse/phase-reuse modes and CLI main ->
+  bench/hz6_allocator_bench_modes.inc
+
+preload/hz6_preload_stats_print_mid.inc:
+  report tail -> preload/hz6_preload_stats_print_mid_tail.inc
+
+include/hz6_stats_snapshot_fields.inc:
+  snapshot field tail -> include/hz6_stats_snapshot_fields_tail.inc
+
+include/hz6_config_late.h:
+  late configuration tail -> include/hz6_config_late_tail.h
+
+win/bench_allocator_compare.c:
+  HZ8 diagnostic report tail -> win/bench_allocator_compare_hz8_stats.inc
+
+win/build_win_allocator_suite.ps1:
+  HZ11 matrix function and final artifact copy ->
+  win/build_win_allocator_suite_hz11.ps1 and
+  win/build_win_allocator_suite_finalize.ps1
+```
+
+The source-size audit currently reports no tracked HZ6/HZ8/Windows C, H, INC,
+or PowerShell source at 1000 lines or more. The extracted `.inc` and dot-sourced
+PowerShell files are intentionally fragments, not standalone entry points.
+
+Validation for this cleanup:
+
+```text
+PowerShell parser: modified build scripts, 0 errors
+HZ6 Windows benchmark build: PASS
+Windows allocator suite HZ8-only build: PASS
+git diff --check: PASS
+```
+
+Keep this cleanup separate from allocator policy work. The next research box
+should target HZ8 paper-freeze evidence and exact-4K promotion decisions, not
+reopen HZ6 behavior. HZ6 remains reference/control evidence unless a focused
+experiment explicitly names a HZ6 lane.
