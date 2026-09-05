@@ -20,6 +20,9 @@ ownership, owner-stable remote free, bounded medium retention, and the normal
 preload surface. Research flags and diagnostic counters are not part of the
 speed default.
 
+Linux native exact-4K gate: PASS; official BenchLab CLI was not run, so
+promotion remains HOLD. See `docs/HZ8_EXACT4K_LINUX_GATE_20260905.md`.
+
 ## Active Candidate: Exact 4 KiB Aligned Small
 
 The research branch contains the core-owned `h8_malloc_aligned(size,
