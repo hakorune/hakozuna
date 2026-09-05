@@ -1,10 +1,15 @@
 # HZ8 Documentation Index
 
+`HZ8_DOCS_MAP.md` is the taxonomy for this directory. It explains which
+documents are current entry points, lane registries, contracts, research
+records, paper evidence, or closed historical decisions.
+
 ## Start Here
 
 - `../README.md`: public allocator position and release entry
 - `../current_task.md`: short restart surface
 - `../src/README.md`: source module ownership and cleanup rules
+- `HZ8_DOCS_MAP.md`: document taxonomy and update rules
 - `HZ8_WINDOWS_LANE_STATUS_L1.md`: supported/candidate/diagnostic lane map
 - `HZ8_LINUX_LANE_STATUS_L1.md`: Linux default, opt-in, and closed lane map
 - `HZ8_RESEARCH_INTEGRATION_ROADMAP_L0.md`: HZ10-HZ12 evidence integration
@@ -50,6 +55,19 @@
 
 Long experiment chronology belongs in `archive/` or `bench_results/`, not in
 `current_task.md`.
+
+## Update Rules
+
+- Update `current_task.md` only with the current branch, current decision, and
+  next executable gates.
+- Put a completed experiment's detailed history in a named research record or
+  `archive/`; keep the decision and evidence link in the lane registry.
+- Keep `HZ8_WINDOWS_LANE_STATUS_L1.md` and `HZ8_LINUX_LANE_STATUS_L1.md` as
+  the cross-platform status source for lane names.
+- Record a closed or rejected direction in `HZ8_NO_GO_LEDGER.md` before
+  opening a replacement box.
+- Do not duplicate a benchmark table across multiple documents. Link to the
+  canonical evidence record and summarize only the decision locally.
 
 ## Lane Visibility
 
