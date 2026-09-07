@@ -15,6 +15,20 @@
 #include <unistd.h>
 #endif
 
+/* Test-only build stamps. Unstamped builds retain the legacy no-argument path. */
+#ifndef BENCHLAB_HZ8_SOURCE_COMMIT
+#define BENCHLAB_HZ8_SOURCE_COMMIT ""
+#endif
+#ifndef BENCHLAB_HZ8_TEST_COMMIT
+#define BENCHLAB_HZ8_TEST_COMMIT ""
+#endif
+#ifndef BENCHLAB_HZ8_EXACT4K_ALIGNED
+#define BENCHLAB_HZ8_EXACT4K_ALIGNED 0
+#endif
+#if BENCHLAB_HZ8_EXACT4K_ALIGNED != 0 && BENCHLAB_HZ8_EXACT4K_ALIGNED != 1
+#error "BENCHLAB_HZ8_EXACT4K_ALIGNED must be 0 or 1"
+#endif
+
 enum {
   H8_CARRYOVER_THREADS = 4,
   H8_CARRYOVER_REMOTE_PERCENT = 90,
@@ -702,6 +716,7 @@ static bool h8_carryover_run_workload(const H8CarryoverWorkload* workload,
       duplicate_delta, lease_decision_mismatch_delta, lease_underflow_delta,
       lease_refs_at_exit_delta, lease_after_close_delta, lease_reuse_delta,
       workload->after_a8192 ? "a8192" : "none");
+  fflush(stdout);
   return clean;
 }
 
@@ -748,12 +763,169 @@ static int h8_carryover_run_repeat(size_t repeat) {
          repeat, workload_count, successful_cases, failed_cases,
          total_retry, total_detached, total_remote_mismatch,
          total_remote_publish, transition_gate ? "PASS" : "FAIL");
+  fflush(stdout);
   return (int)(100u + successful_cases + (transition_gate ? 0u : 16u));
 }
 
-int main(void) {
+/* Explicit child entry: one repeat, without changing the native predicates. */
+enum {
+  H8_CARRYOVER_MAX_REPEAT_ID = 100,
+  H8_CARRYOVER_MAX_TOKEN_LENGTH = 64,
+  H8_CARRYOVER_MAX_COMMIT_LENGTH = 64,
+};
+
+static bool h8_carryover_hex_length(const char* text, size_t limit,
+                                    size_t* length_out) {
+  size_t length = 0u;
+  while (text[length] != '\0') {
+    if (length == limit) {
+      return false;
+    }
+    unsigned char c = (unsigned char)text[length];
+    if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') ||
+          (c >= 'A' && c <= 'F'))) {
+      return false;
+    }
+    ++length;
+  }
+  *length_out = length;
+  return length != 0u;
+}
+
+static bool h8_carryover_parse_repeat_id(const char* text, size_t* repeat_out) {
+  size_t repeat = 0u;
+  if (text[0] < '1' || text[0] > '9') {
+    return false;
+  }
+  for (size_t i = 0u; text[i] != '\0'; ++i) {
+    if (i == 3u || text[i] < '0' || text[i] > '9') {
+      return false;
+    }
+    repeat = repeat * 10u + (size_t)(text[i] - '0');
+    if (repeat > H8_CARRYOVER_MAX_REPEAT_ID) {
+      return false;
+    }
+  }
+  *repeat_out = repeat;
+  return true;
+}
+
+static bool h8_carryover_parse_child(int argc, char** argv,
+                                     size_t* repeat_out,
+                                     const char** token_out) {
+  bool have_repeat = false;
+  bool have_token = false;
+  if (argc != 6 || strcmp(argv[1], "--repeat-child") != 0) {
+    return false;
+  }
+  for (int i = 2; i < argc; i += 2) {
+    if (strcmp(argv[i], "--repeat-id") == 0 && !have_repeat) {
+      if (!h8_carryover_parse_repeat_id(argv[i + 1], repeat_out)) {
+        return false;
+      }
+      have_repeat = true;
+    } else if (strcmp(argv[i], "--run-token") == 0 && !have_token) {
+      size_t length = 0u;
+      if (!h8_carryover_hex_length(argv[i + 1],
+                                   H8_CARRYOVER_MAX_TOKEN_LENGTH, &length)) {
+        return false;
+      }
+      *token_out = argv[i + 1];
+      have_token = true;
+    } else {
+      return false;
+    }
+  }
+  return have_repeat && have_token;
+}
+
+static bool h8_carryover_commit_valid(const char* commit) {
+  size_t length = 0u;
+  return h8_carryover_hex_length(commit, H8_CARRYOVER_MAX_COMMIT_LENGTH,
+                                 &length) &&
+         (length == 40u || length == 64u);
+}
+
+static int h8_carryover_repeat_child(size_t repeat, const char* run_token) {
+  static const char source_commit[] = BENCHLAB_HZ8_SOURCE_COMMIT;
+  static const char test_commit[] = BENCHLAB_HZ8_TEST_COMMIT;
+  if (!h8_carryover_commit_valid(source_commit) ||
+      !h8_carryover_commit_valid(test_commit)) {
+    fprintf(stderr, "carryover child requires 40/64-digit hex build stamps "
+                    "BENCHLAB_HZ8_SOURCE_COMMIT and BENCHLAB_HZ8_TEST_COMMIT\n");
+    return 2;
+  }
+#if (BENCHLAB_HZ8_EXACT4K_ALIGNED && !defined(H8_EXACT4K_ALIGNED_SMALL_L1)) || \
+    (!BENCHLAB_HZ8_EXACT4K_ALIGNED && defined(H8_EXACT4K_ALIGNED_SMALL_L1))
+  fprintf(stderr, "carryover child lane stamp disagrees with "
+                  "H8_EXACT4K_ALIGNED_SMALL_L1 presence\n");
+  return 2;
+#endif
+
+#if BENCHLAB_HZ8_EXACT4K_ALIGNED
+  const char* lane = "candidate";
+#else
+  const char* lane = "default";
+#endif
+  /* h8_internal.h uses defined(), even when the macro value is zero.
+   * All 31 zero-gate writers use H8_DEBUG_INC; no invented per-gate flags. */
+#if defined(H8_ENABLE_DEBUG_STATS)
+  const char* diagnostic_enabled = "true";
+#else
+  const char* diagnostic_enabled = "false";
+#endif
 #if defined(_WIN32)
-  fprintf(stderr, "hz8 carryover gate requires native Ubuntu fork isolation\n");
+  unsigned long pid = (unsigned long)GetCurrentProcessId();
+#else
+  unsigned long pid = (unsigned long)getpid();
+#endif
+  /* All variable JSON strings are bounded hex or fixed compiled literals. */
+  printf("CARRYOVER_BEGIN {\"schema\":\"benchlab.hz8.carryover-child.v1\","
+         "\"run_token\":\"%s\",\"repeat_id\":%zu,\"pid\":%lu,"
+         "\"allocator_name\":\"hakozuna_hz8\",\"lane\":\"%s\","
+         "\"source_commit\":\"%s\",\"test_commit\":\"%s\","
+         "\"contract_id\":\"hz8-native-carryover-v1\","
+         "\"diagnostic_enabled\":%s,\"enabled_debug_capabilities\":{"
+         "\"H8_ENABLE_DEBUG_STATS\":%s},\"cases_expected\":5}\n",
+         run_token, repeat, pid, lane, source_commit, test_commit,
+         diagnostic_enabled, diagnostic_enabled);
+  fflush(stdout);
+
+  int internal_result = h8_carryover_run_repeat(repeat);
+  size_t cases_passed = 0u;
+  bool transition_gate = false;
+  /* Decode only the native result; do not duplicate its counter predicates. */
+  if (internal_result >= 100 && internal_result <= 105) {
+    cases_passed = (size_t)(internal_result - 100);
+    transition_gate = true;
+  } else if (internal_result >= 116 && internal_result <= 121) {
+    cases_passed = (size_t)(internal_result - 116);
+  }
+  printf("CARRYOVER_END {\"run_token\":\"%s\",\"repeat_id\":%zu,"
+         "\"internal_result\":%d,\"status\":\"%s\",\"cases_passed\":%zu,"
+         "\"cases_failed\":%zu,\"transition_gate\":%s}\n",
+         run_token, repeat, internal_result,
+         internal_result == 105 ? "PASS" : "FAIL", cases_passed,
+         5u - cases_passed, transition_gate ? "true" : "false");
+  fflush(stdout);
+  return internal_result == 105 ? 0 : 2;
+}
+
+int main(int argc, char** argv) {
+  if (argc != 1) {
+    size_t repeat = 0u;
+    const char* run_token = NULL;
+    if (!h8_carryover_parse_child(argc, argv, &repeat, &run_token)) {
+      fprintf(stderr, "usage: h8_carryover_gate --repeat-child "
+                      "--repeat-id <1..100> --run-token <1..64 hex digits>\n");
+      return 64;
+    }
+    return h8_carryover_repeat_child(repeat, run_token);
+  }
+#if defined(_WIN32)
+  fprintf(stderr, "hz8 carryover gate requires native Ubuntu fork isolation; "
+                  "on Windows use --repeat-child --repeat-id <1..100> "
+                  "--run-token <1..64 hex digits> under an external supervisor\n");
   return 1;
 #else
   const size_t repeats = 3u;
