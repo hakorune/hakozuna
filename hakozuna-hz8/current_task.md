@@ -1,6 +1,6 @@
 # HZ8 Current Task
 
-Updated: 2026-09-05
+Updated: 2026-11-20
 
 This file is the short restart surface. Detailed experiment history is kept in
 `docs/archive/` and the dated benchmark records outside this source tree.
@@ -42,6 +42,15 @@ the align-16 control showed no measurable regression, and the candidate's
 phase-churn steady RSS was about 15 MiB versus about 88 MiB for the default.
 The shared default remains unchanged until the Ubuntu contract, owner-exit,
 and paper-candidate matrix gates agree.
+
+## Research Box: Exact-4K Entry Direct (2026-11-20)
+
+`H8_EXACT4K_ENTRY_DIRECT_L1` (opt-in, requires the exact-4K candidate flag)
+makes `h8_malloc_aligned` tail-call a hidden exact-4K entry that reuses the
+small active-span hit and keeps the fail-closed alignment check. Linux GCC
+layer harness: public-aligned / public 90% -> 111%, non-regression PASS,
+GCC/Clang contracts and carryover PASS. Windows review/measurement pending.
+Record: `docs/HZ8_EXACT4K_ENTRY_DIRECT_L1.md`. Default unchanged.
 
 ## Next Order
 
