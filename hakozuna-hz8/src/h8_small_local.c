@@ -674,6 +674,43 @@ void* h8_malloc_inner(size_t size) {
   return h8_small_alloc_from_span(span);
 }
 
+#if defined(H8_EXACT4K_ENTRY_DIRECT_L1)
+/* HZ8Exact4KEntryDirect-L1: exact-4K aligned entry with the 4096 class known
+ * at compile time. The hit path is the same as h8_malloc_inner(4096)'s
+ * active-span hit (including the debug hint check and counters); any miss,
+ * including a missing thread context, takes the unchanged generic path. The
+ * geometry proof stays the authority; the alignment check stays fail-closed. */
+void* h8_exact4k_aligned_entry(size_t alignment) {
+  void* ptr = NULL;
+  H8ThreadCtx* ctx = h8_tls_ctx;
+  if (H8_LIKELY(ctx != NULL)) {
+    uint32_t class_id = h8_class_for_size(H8_MAX_SMALL_SIZE);
+    H8Span* span = ctx->active_spans[class_id];
+#if defined(H8_ENABLE_DEBUG_STATS)
+    if (span && !h8_active_hint_matches(span, h8_ctx_owner_assume(ctx), class_id)) {
+      span = NULL;
+    }
+#endif
+    if (H8_LIKELY(span != NULL)) {
+      H8_DEBUG_INC(local_active_hit);
+      H8_DEBUG_INC(local_used_count_full_check);
+      ptr = h8_small_alloc_from_span(span);
+    }
+  }
+  if (H8_UNLIKELY(ptr == NULL)) {
+    ptr = h8_malloc_inner(H8_MAX_SMALL_SIZE);
+    if (!ptr) {
+      return NULL;
+    }
+  }
+  if (H8_UNLIKELY(((uintptr_t)ptr & (alignment - 1u)) != 0u)) {
+    h8_free_inner(ptr);
+    return NULL;
+  }
+  return ptr;
+}
+#endif
+
 static bool h8_local_free(H8ThreadCtx* ctx, H8OwnerRecord* owner, H8Span* span,
                           size_t slot) {
   if (span->owner_slot != owner->slot ||

@@ -31,6 +31,11 @@ void* h8_malloc_aligned(size_t size, size_t alignment) {
     return NULL;
   }
 
+#if defined(H8_EXACT4K_ENTRY_DIRECT_L1)
+  /* Shape proven above: size == 4096, 32 <= alignment <= 4096, power of two.
+   * The entry keeps the fail-closed alignment check. */
+  return h8_exact4k_aligned_entry(alignment);
+#else
   void* ptr = h8_malloc_inner(size);
   if (!ptr) {
     return NULL;
@@ -42,4 +47,5 @@ void* h8_malloc_aligned(size_t size, size_t alignment) {
     return NULL;
   }
   return ptr;
+#endif
 }
