@@ -70,7 +70,7 @@ struct H8Span {
       bool immutable_meta_bundled;
     } immutable;
   };
-  union {
+  H8_CACHELINE_ALIGN_PREFIX union {
     struct {
       _Atomic uint64_t owner_word;
       uint32_t owner_slot;
@@ -96,7 +96,7 @@ struct H8Span {
       _Atomic uint32_t remote_span_epoch;
     } remote_hot;
   } H8_CACHELINE_ALIGNED;
-  struct {
+  H8_CACHELINE_ALIGN_PREFIX struct {
     _Atomic uint32_t local_bump_index;
     _Atomic uint32_t local_free_head_word;
 #if defined(H8_ENABLE_DEBUG_STATS)
