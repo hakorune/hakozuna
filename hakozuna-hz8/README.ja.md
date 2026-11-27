@@ -256,6 +256,11 @@ make bench-release-largedirectdefault      # opt-in LargeDirect evidence
 make bench-release-largedirectshardedhotcache  # opt-in ShardedHot evidence
 ```
 
+Windows のコンパイラ: 対応している Windows のコンパイラは clang-cl（MSVC ABI）です。
+本物の `cl.exe`（Visual Studio 2022）でもビルドできますが、`<stdatomic.h>` のために
+`/experimental:c11atomics` が必要です。MSVC 専用の対応は `src/h8_compiler.h` にあり、
+GCC、Clang、clang-cl の出力は変わりません。
+
 よく使う確認:
 
 ```bash

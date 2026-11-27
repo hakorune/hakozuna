@@ -277,6 +277,11 @@ make bench-release-largedirectdefault      # opt-in LargeDirect evidence
 make bench-release-largedirectshardedhotcache  # opt-in ShardedHot evidence
 ```
 
+Windows compilers: clang-cl is the supported Windows compiler (MSVC ABI). Real
+`cl.exe` (Visual Studio 2022) also builds HZ8 and needs
+`/experimental:c11atomics` for `<stdatomic.h>`; the MSVC-only shim lives in
+`src/h8_compiler.h` and does not change GCC, Clang or clang-cl output.
+
 Common local checks:
 
 ```bash
