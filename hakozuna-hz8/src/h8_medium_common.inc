@@ -279,7 +279,7 @@ static void h8_medium_debug_class_inc(uint32_t class_id,
 }
 
 #if defined(H8_MEDIUM_V12_48K2_CLASS)
-static inline __attribute__((unused)) void h8_medium_debug_v12_class_inc(
+static inline H8_MAYBE_UNUSED void h8_medium_debug_v12_class_inc(
     uint32_t class_id, atomic_size_t* class_24k, atomic_size_t* class_48k) {
   atomic_size_t* target = NULL;
   if (class_id == 2u) {
@@ -292,7 +292,7 @@ static inline __attribute__((unused)) void h8_medium_debug_v12_class_inc(
   }
 }
 #else
-static inline __attribute__((unused)) void h8_medium_debug_v12_class_inc(
+static inline H8_MAYBE_UNUSED void h8_medium_debug_v12_class_inc(
     uint32_t class_id, atomic_size_t* class_24k, atomic_size_t* class_48k) {
   (void)class_id;
   (void)class_24k;
@@ -312,7 +312,7 @@ static void h8_medium_debug_class_inc(uint32_t class_id,
   (void)class_64k;
 }
 
-static inline __attribute__((unused)) void h8_medium_debug_v12_class_inc(
+static inline H8_MAYBE_UNUSED void h8_medium_debug_v12_class_inc(
     uint32_t class_id, atomic_size_t* class_24k, atomic_size_t* class_48k) {
   (void)class_id;
   (void)class_24k;

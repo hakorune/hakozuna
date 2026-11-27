@@ -467,6 +467,20 @@ H8PublishResult h8_remote_free_publish(void* ptr);
 H8PublishResult h8_remote_free_publish_known(H8Span* span, size_t slot);
 H8RouteKind h8_route_inner(void* ptr);
 void* h8_malloc_inner(size_t size);
+#if defined(H8_EXACT4K_ENTRY_DIRECT_L1)
+#if !defined(H8_EXACT4K_ALIGNED_SMALL_L1)
+#error "H8_EXACT4K_ENTRY_DIRECT_L1 requires H8_EXACT4K_ALIGNED_SMALL_L1"
+#endif
+/* Internal exact-4K aligned entry (h8_small_local.c). Not exported on ELF so
+ * h8_malloc_aligned reaches it without a PLT hop; other targets do not export
+ * internal symbols by default. */
+#if (defined(__GNUC__) || defined(__clang__)) && defined(__ELF__)
+#define H8_EXACT4K_ENTRY_HIDDEN __attribute__((visibility("hidden")))
+#else
+#define H8_EXACT4K_ENTRY_HIDDEN
+#endif
+H8_EXACT4K_ENTRY_HIDDEN void* h8_exact4k_aligned_entry(size_t alignment);
+#endif
 void* h8_realloc_inner(void* ptr, size_t size);
 void h8_free_inner(void* ptr);
 bool h8_usable_size_inner(void* ptr, size_t* usable_out, bool* owned_out);

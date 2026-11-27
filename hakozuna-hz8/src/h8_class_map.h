@@ -5,6 +5,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#include "h8_compiler.h"
+
 #if !defined(H8_LIKELY)
 #if defined(__GNUC__) || defined(__clang__)
 #define H8_LIKELY(expr) __builtin_expect(!!(expr), 1)
